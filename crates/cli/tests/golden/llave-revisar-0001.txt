@@ -1,0 +1,4 @@
+código: 0001
+tipo: número del celular
+valor: 0900000000
+cita: Catálogo Operacional, §3.1, Tabla 1

@@ -210,6 +210,61 @@ fn llave_tipo_rejects_an_unknown_code() {
 }
 
 #[test]
+fn llave_revisar_accepts_a_value_of_each_type() {
+    for (code, value, expected) in [
+        ("0001", "0900000000", "llave-revisar-0001.txt"),
+        ("0002", "0000000000001", "llave-revisar-0002.txt"),
+        ("0003", "-persona@example.com", "llave-revisar-0003.txt"),
+        ("0004", "Tienda2026", "llave-revisar-0004.txt"),
+    ] {
+        assert_ok(&run(&["llave", "revisar", code, value]), expected);
+    }
+}
+
+#[test]
+fn llave_revisar_rejects_a_value_out_of_format() {
+    for (code, value, rule, assumption) in [
+        ("0001", "090000000", "un número del celular tiene 10 caracteres", " [supuesto: solo dígitos]"),
+        (
+            "0002",
+            "A000000000",
+            "un número de identificación es numérico, de 10 (cédula) a 13 (RUC) caracteres; un pasaporte no es una llave",
+            "",
+        ),
+        (
+            "0003",
+            "persona@example",
+            "un correo electrónico tiene hasta 250 caracteres, una @ y un dominio válido después",
+            " [supuesto: caracteres ASCII sin espacios, una sola @ y un dominio como example.com]",
+        ),
+        (
+            "0004",
+            "tienda-uno",
+            "una llave alfanumérica tiene hasta 20 caracteres",
+            " [supuesto: solo letras y dígitos ASCII]",
+        ),
+    ] {
+        let out = run(&["llave", "revisar", code, value]);
+        assert_eq!(out.status.code(), Some(1), "{code} {value}");
+        assert!(out.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8_lossy(&out.stderr),
+            format!("llave inválida: {rule} (Catálogo Operacional, §3.1, Tabla 1){assumption}\n")
+        );
+    }
+}
+
+#[test]
+fn llave_revisar_rejects_an_unknown_type() {
+    let out = run(&["llave", "revisar", "0005", "Tienda2026"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8_lossy(&out.stderr),
+        "tipo de llave desconocido: los tipos son 0001, 0002, 0003 y 0004 (Catálogo Operacional, §3.1, Tabla 1)\n"
+    );
+}
+
+#[test]
 fn formatear_help_says_it_does_not_validate() {
     let out = run(&["formatear", "--help"]);
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));

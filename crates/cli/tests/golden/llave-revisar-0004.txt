@@ -1,0 +1,4 @@
+código: 0004
+tipo: alfanumérico
+valor: Tienda2026
+cita: Catálogo Operacional, §3.1, Tabla 1

@@ -1,6 +1,6 @@
 # veinte-types — the kernel
 
-**Owns** the catálogo vocabulary every Veinte domain shares: `Usd`, `Bic`, `PaymentId`, `PaymentState`, `ReasonCode` / `ReceivedReason`, `LlaveType`, and the `BusinessCalendar` with scheme time.
+**Owns** the catálogo vocabulary every Veinte domain shares: `Usd`, `Bic`, `PaymentId`, `PaymentState`, `ReasonCode` / `ReceivedReason`, `LlaveType` / `Llave`, and the `BusinessCalendar` with scheme time.
 
 **Never depends on** another Veinte crate, or on anything that does I/O, reads a clock, or draws randomness. `jiff` is the only dependency.
 

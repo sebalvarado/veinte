@@ -3,7 +3,7 @@ use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
 use veinte_iso20022::{BusinessMessage, Channel, DecodeError, Document, Initiation, decode, pretty};
-use veinte_types::{InvalidValue, LlaveType, PaymentId, ReasonCode, ReceivedReason};
+use veinte_types::{InvalidValue, Llave, LlaveType, PaymentId, ReasonCode, ReceivedReason};
 
 const TABLA_12: &str = "Catálogo Operacional, §5 numeral 7, Tabla 12";
 const TABLA_14: &str = "Catálogo Operacional, §7, Tabla 14";
@@ -13,7 +13,7 @@ const TABLA_1: &str = "Catálogo Operacional, §3.1, Tabla 1";
 #[command(
     name = "veinte",
     about = "Valida mensajes, explica códigos y revisa identificadores.",
-    long_about = "Valida mensajes ISO 20022, explica códigos de la Tabla 12 y revisa identificadores de pago y tipos de llave.\n\nEste proyecto es independiente; no está afiliado al Banco Central del Ecuador ni cuenta con su respaldo.",
+    long_about = "Valida mensajes ISO 20022, explica códigos de la Tabla 12 y revisa identificadores de pago y llaves.\n\nEste proyecto es independiente; no está afiliado al Banco Central del Ecuador ni cuenta con su respaldo.",
     arg_required_else_help = true
 )]
 struct Cli {
@@ -53,7 +53,7 @@ enum Command {
         #[command(subcommand)]
         command: IdCommand,
     },
-    /// Lista o revisa un tipo de llave.
+    /// Lista los tipos de llave o revisa una llave.
     #[command(name = "llave")]
     Key {
         #[command(subcommand)]
@@ -96,6 +96,16 @@ enum KeyCommand {
         /// Código de la Tabla 1.
         #[arg(value_name = "código")]
         code: String,
+    },
+    /// Revisa que un valor tenga el formato de su tipo de llave.
+    #[command(name = "revisar")]
+    Check {
+        /// Código de la Tabla 1.
+        #[arg(value_name = "tipo")]
+        code: String,
+        /// Valor de la llave, tal como se registra.
+        #[arg(value_name = "valor", allow_hyphen_values = true)]
+        value: String,
     },
 }
 
@@ -142,6 +152,15 @@ fn dispatch(command: Command) -> Result<(), String> {
                 println!("cita: {TABLA_1}");
                 Ok(())
             }
+            KeyCommand::Check { code, value } => {
+                let kind: LlaveType = code.parse().map_err(invalid_value)?;
+                let llave = Llave::new(kind, &value).map_err(|_| invalid_llave(kind))?;
+                println!("código: {}", kind.code());
+                println!("tipo: {}", kind.description());
+                println!("valor: {}", llave.as_str());
+                println!("cita: {TABLA_1}");
+                Ok(())
+            }
         },
     }
 }
@@ -176,6 +195,24 @@ fn invalid_value(err: InvalidValue) -> String {
         _ => "valor inválido",
     }
     .to_owned()
+}
+
+fn invalid_llave(kind: LlaveType) -> String {
+    let (rule, assumption) = match kind {
+        LlaveType::Celular => ("un número del celular tiene 10 caracteres", " [supuesto: solo dígitos]"),
+        LlaveType::Identificacion => (
+            "un número de identificación es numérico, de 10 (cédula) a 13 (RUC) caracteres; un pasaporte no es una llave",
+            "",
+        ),
+        LlaveType::Correo => (
+            "un correo electrónico tiene hasta 250 caracteres, una @ y un dominio válido después",
+            " [supuesto: caracteres ASCII sin espacios, una sola @ y un dominio como example.com]",
+        ),
+        LlaveType::Alfanumerico => {
+            ("una llave alfanumérica tiene hasta 20 caracteres", " [supuesto: solo letras y dígitos ASCII]")
+        }
+    };
+    format!("llave inválida: {rule} ({TABLA_1}){assumption}")
 }
 
 fn report(message: &BusinessMessage) -> String {

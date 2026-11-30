@@ -1,0 +1,4 @@
+código: 0002
+tipo: número de identificación
+valor: 0000000000001
+cita: Catálogo Operacional, §3.1, Tabla 1

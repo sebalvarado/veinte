@@ -1,0 +1,4 @@
+código: 0003
+tipo: correo electrónico
+valor: -persona@example.com
+cita: Catálogo Operacional, §3.1, Tabla 1

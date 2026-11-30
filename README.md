@@ -8,9 +8,9 @@ Open tooling for Ecuador's real-time payments standard: the scheme's vocabulary 
 
 | Crate | What it does |
 |---|---|
-| [`veinte-types`](crates/types) | The Catálogo Operacional's vocabulary as validated types: amounts in USD, BICs, payment ids (Tabla 14), payment states, the Tabla 12 reason codes, llave types, and the business calendar |
+| [`veinte-types`](crates/types) | The Catálogo Operacional's vocabulary as validated types: amounts in USD, BICs, payment ids (Tabla 14), payment states, the Tabla 12 reason codes, llave types and their values (Tabla 1), and the business calendar |
 | [`veinte-iso20022`](crates/iso20022) | Encoding and decoding of `head.001.001.04`, `pacs.008.001.08` and `pacs.002.001.10`, and the link profile an integrante speaks with its red: signature, correlation, stage limits, and which Tabla 12 codes it may send |
-| [`veinte-cli`](crates/cli) | The `veinte` command: validate and pretty-print a message, explain a Tabla 12 code, and check a payment id or a llave type |
+| [`veinte-cli`](crates/cli) | The `veinte` command: validate and pretty-print a message, explain a Tabla 12 code, and check a payment id, a llave type, or a llave value |
 | [`veinte-tck`](crates/tck) | The conformance kit: it drives any integrante through the link profile and writes a Spanish report |
 
 ## Command line
